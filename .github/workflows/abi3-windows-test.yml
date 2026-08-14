@@ -54,3 +54,9 @@ jobs:
         run: |
           python -c "import sys, ironcalc; print(sys.version); print(ironcalc.__file__); print(ironcalc.__version__)"
           python -c "import ironcalc as ic; m=ic.UserModel('abi3-smoke'); m.set_user_input(0,1,1,'2'); m.set_user_input(0,2,1,'=A1*3'); assert m.get_formatted_cell_value(0,2,1)=='6'; print('abi3 smoke: OK')"
+
+      - name: Upload ABI3 wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: ironcalc-abi3-win-amd64-py${{ matrix.python }}
+          path: dist/*.whl
