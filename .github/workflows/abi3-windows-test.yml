@@ -1,0 +1,52 @@
+name: Python ABI3 Windows Test
+
+on:
+  push:
+    branches: ["feature/python-abi3-py310"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install build tools
+        run: python -m pip install maturin pytest
+
+      - name: Build ABI3 wheel
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force dist -ErrorAction SilentlyContinue
+          maturin build --manifest-path bindings/python/Cargo.toml --release --out dist
+          $wheels = Get-ChildItem dist/*.whl
+          if ($wheels.Count -ne 1) {
+            throw "Expected exactly one wheel, found $($wheels.Count)"
+          }
+          if ($wheels[0].Name -notmatch '-cp310-abi3-win_amd64\.whl$') {
+            throw "Expected cp310-abi3-win_amd64 wheel, got $($wheels[0].Name)"
+          }
+          Write-Host "Built $($wheels[0].Name)"
+
+      - name: Install wheel
+        run: python -m pip install --force-reinstall dist/*.whl
+
+      - name: Import and smoke test
+        run: |
+          python -c "import sys, ironcalc; print(sys.version); print(ironcalc.__file__); print(ironcalc.__version__)"
+          python -c "import ironcalc as ic; m=ic.UserModel('abi3-smoke'); m.set_user_input(0,1,1,'2'); m.set_user_input(0,2,1,'=A1*3'); assert m.get_formatted_cell_value(0,2,1)=='6'; print('abi3 smoke: OK')"

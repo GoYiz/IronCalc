@@ -10,6 +10,12 @@ sheets, rows and columns, defined names and more.
 pip install ironcalc
 ```
 
+The Python extension is built with PyO3's `abi3-py310` feature. The
+resulting wheels use the `cp310-abi3` tag and are intended for CPython 3.10+
+(including CPython/Anaconda 3.13) on the matching OS and architecture. The
+ABI tag is independent of the Windows Server release; `win_amd64` still
+requires 64-bit Windows x86-64.
+
 ## Quick start
 
 There are two APIs:

@@ -33,6 +33,8 @@ build-backend = "maturin"
 
 
 [tool.maturin]
+# The abi3-py310 Cargo feature produces cp310-abi3 wheels.
+# They are installable on CPython 3.10 and newer, including 3.13.
 features = ["pyo3/extension-module"]
 python-source = "python"
 module-name = "ironcalc._ironcalc"

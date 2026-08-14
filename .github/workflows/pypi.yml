@@ -61,6 +61,14 @@ jobs:
           args: --release --out dist --find-interpreter
           sccache: 'true'
           working-directory: bindings/python
+      - name: Assert ABI3 wheel tags
+        if: matrix.target == 'x64'
+        shell: pwsh
+        run: |
+          $wheels = Get-ChildItem bindings/python/dist/*.whl
+          if ($wheels.Count -ne 1 -or $wheels[0].Name -notmatch '-cp310-abi3-win_amd64\\.whl$') {
+            Write-Error "Expected one cp310-abi3-win_amd64 wheel; found: $($wheels.Name -join ', ')"
+          }
       - name: Upload wheels
         uses: actions/upload-artifact@v7
         with:
